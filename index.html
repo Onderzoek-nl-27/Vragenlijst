@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex, nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>Vragenlijst</title>
+  <style>
+    body { font-family: Arial, sans-serif; display: flex; min-height: 90vh; align-items: center; justify-content: center; color: #333; }
+    p { max-width: 32em; text-align: center; line-height: 1.5; }
+  </style>
+</head>
+<body>
+  <p id="melding">Een moment geduld, u wordt doorgestuurd naar de vragenlijst…</p>
+  <noscript><p>Zet JavaScript aan in uw browser om naar de vragenlijst te gaan.</p></noscript>
+  <script>
+    // Vervang dit door de link van het gepubliceerde Tally-formulier.
+    const TALLY = "https://tally.so/r/FORMULIER-ID";
+
+    // Willekeurig getal van 1 tot en met n (cryptografisch toeval).
+    function lot(n) {
+      const a = new Uint32Array(1);
+      crypto.getRandomValues(a);
+      return 1 + (a[0] % n);
+    }
+
+    const binnen = new URLSearchParams(window.location.search);
+    const uit = new URLSearchParams();
+
+    // Alles wat PanelClix meegeeft (pid, cid en eventueel meer) doorgeven.
+    for (const [sleutel, waarde] of binnen) uit.set(sleutel, waarde);
+
+    // De loting. Eventuele waarden in de binnenkomende link worden overschreven.
+    uit.set("arm", lot(3));   // 1 = controle, 2 = dwarsbomers, 3 = afbrekers
+    uit.set("ek", lot(2));    // 1 = provincie, 2 = Eerste Kamer
+    uit.set("zin", lot(2));   // versie zinnen vooraf (E1)
+    uit.set("haag", lot(2));  // 1 = gedoe, 2 = spelletjes
+    uit.set("naam", lot(2));  // 1 = dwarsbomers, 2 = dwarsliggers
+
+    if (!binnen.get("pid")) {
+      document.getElementById("melding").textContent =
+        "Deze link is niet compleet. Gebruik de link uit de uitnodiging.";
+    } else {
+      // replace: de tussenpagina verdwijnt uit de geschiedenis, dus 'terug' loot niet opnieuw.
+      window.location.replace(TALLY + "?" + uit.toString());
+    }
+  </script>
+</body>
+</html>
